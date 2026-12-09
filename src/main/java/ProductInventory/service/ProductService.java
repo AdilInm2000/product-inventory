@@ -83,6 +83,19 @@ public class ProductService
 	    return repository.save(existing);
 	}
 
+	public Page<Product> getProductsByCategory(String category, Pageable pageable)
+	{
+		return repository.findByCategory(category, pageable);
+	}
+	public Page<Product> getProductsContainingName(String name, Pageable pageable)
+	{
+		return repository.findByNameContainingIgnoreCase(name, pageable);
+	}
+	public Page<Product> getProductsAbovePrice(BigDecimal price, Pageable pageable)
+	{
+		return repository.findProductsAbovePrice(price, pageable);
+	}	
+
 	private void validate(Product product)
 	{
 		if(product == null)
@@ -94,7 +107,5 @@ public class ProductService
 		if(product.getPrice()== null || product.getPrice().compareTo(BigDecimal.ZERO)<=0)
 			throw new IllegalArgumentException("Not valid price");
 	} 
-
-
 
 }

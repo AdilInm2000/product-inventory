@@ -21,7 +21,6 @@ public class ProductMapper
 		return new Product(id, request.name(), request.category(), request.price());
 	}
 	//product -> productrespone
-
 	public ProductResponse toResponse(Product product)
 	{
 		return new ProductResponse(

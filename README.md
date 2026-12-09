@@ -117,7 +117,6 @@ export DB_PASSWORD="your_database_password"
 
 Make sure your PostgreSQL username and database settings match those in `application.properties`.
 
-**Important:** Never commit actual database passwords or other sensitive credentials to GitHub.
 
 ### 4. Run the application
 

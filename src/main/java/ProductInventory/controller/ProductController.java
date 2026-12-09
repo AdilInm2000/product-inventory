@@ -7,9 +7,11 @@ import ProductInventory.dto.PriceUpdateRequest;
 import ProductInventory.dto.ProductCreateRequest;
 import ProductInventory.dto.ProductResponse;
 import ProductInventory.dto.ProductUpdateRequest;
+import ProductInventory.mapper.PageMapper;
 import ProductInventory.mapper.ProductMapper;
 import ProductInventory.model.Product;
 
+import java.math.BigDecimal;
 import java.net.URI;
 import java.util.List;
 
@@ -35,11 +37,12 @@ public class ProductController
 {
 	private final ProductService service;
 	private final ProductMapper mapper;
-
-	public ProductController(ProductService service, ProductMapper mapper)
+	private final PageMapper<ProductResponse, Product> pageMapper;
+	public ProductController(ProductService service, ProductMapper mapper, PageMapper<ProductResponse, Product> pageMapper)
 	{
 		this.service = service;
 		this.mapper = mapper;
+		this.pageMapper = pageMapper;
 	}
 	//get all products
 	/*@GetMapping
@@ -112,7 +115,9 @@ public class ProductController
 	    return ResponseEntity.status(HttpStatus.CREATED).body(savedList);
 	}
 	@GetMapping
-	public PageResponse<ProductResponse> products(@PageableDefault (sort = "name", direction = Sort.Direction.ASC) Pageable pageable)
+	public PageResponse<ProductResponse> products(
+							@PageableDefault (sort = "name", direction = Sort.Direction.ASC)
+							Pageable pageable)
 	{
 		//page<product> -> page<productresponse(what i want to show)>
 		Page<ProductResponse> productResponsePage = service.getProducts(pageable)
@@ -127,6 +132,28 @@ public class ProductController
 													);
 		return pageResponse;
 	}
+	@GetMapping("/category/{category}")
+	public PageResponse<ProductResponse> getProductsByCategory(@PathVariable String category,
+							@PageableDefault (sort = "name", direction = Sort.Direction.ASC)
+							Pageable pageable)
+	{
+		return pageMapper.toPageResponse(service.getProductsByCategory(category, pageable),p -> mapper.toResponse(p));
+	}
+	@GetMapping("/name/{name}")
+	public PageResponse<ProductResponse> getProductsContainingName(@PathVariable String name,
+							@PageableDefault (sort = "name", direction = Sort.Direction.ASC)
+							Pageable pageable)
+	{
+		return pageMapper.toPageResponse(service.getProductsContainingName(name, pageable), p -> mapper.toResponse(p)); 
+	}
+	@GetMapping("/above-price/{price}")
+	public PageResponse<ProductResponse> getProductsAbovePrice(@PathVariable BigDecimal price,
+										 @PageableDefault (sort = "name", direction = Sort.Direction.ASC)
+										 Pageable pageable)
+	{
+		return pageMapper.toPageResponse(service.getProductsAbovePrice(price, pageable),p -> mapper.toResponse(p));		
+	}
+
 }
 
 
